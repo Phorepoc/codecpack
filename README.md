@@ -22,7 +22,7 @@ Every release has the pack as an installable SIS file for each architecture: `co
 `codecpack-x32.sis` for the PC. The [release workflow](.github/workflows/release.yml) builds them from this repository
 with the pdk's `package.yml`, and Catalogue installs them.
 
-We don't keep copies of FFmpeg or OpenH264 here. The recipes download the exact releases they name and check them
+This repository does not keep copies of FFmpeg or OpenH264. The recipes download the exact releases they name and check them
 against a SHA-256. FFmpeg is never configured with `--enable-gpl`, `--enable-version3` or `--enable-nonfree`, and the
 build stops if FFmpeg reports any license other than LGPL 2.1 or later.
 
