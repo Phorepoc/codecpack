@@ -14,7 +14,7 @@ set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 ARCH=${ARCH:-x32}
 if [ "$ARCH" = arm ]; then KEYS="phevdecsw pheffmpeg"; AFL=--arm; else KEYS="phevdecsw_x32 pheffmpeg_x32"; AFL=; fi
-# The licences of what the SIS carries -- FFmpeg (LGPL-2.1-or-later) and our own code (LGPL-2.1-or-later); no Nokia EPL-1.0 or
+# The licences of what the SIS carries -- FFmpeg (LGPL-2.1-or-later) and Phorepoc's own code (LGPL-2.1-or-later); no Nokia EPL-1.0 or
 # OpenH264 code is in it -- the NOTICE and the source offer (FFmpeg is LGPL: its source offer travels with the binary).
 LIC=
 for f in "$HERE/LICENSES/LGPL-2.1.txt" "$HERE/NOTICE" "$HERE/SOURCE-OFFER.txt"; do
