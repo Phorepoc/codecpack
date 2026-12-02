@@ -1,5 +1,5 @@
 /* Copyright The Phorepoc Authors
- * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0-or-later */
+ * SPDX-License-Identifier: LGPL-2.1-or-later */
 
 /* phe_sincos.c -- the 64-bit (LP64) images only (pheffmpeg.mmp): GCC folds sin(x) + cos(x) of one argument into
    sincos / sincosf, which Open C's libm does not have; the link then stubbed them and FFmpeg's AAC table setup panicked
