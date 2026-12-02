@@ -68,6 +68,7 @@ elif [ "$ARCH" = x64 ]; then
   # the 64-bit PC image (LP64, x86-64): C only for now (FFASM=0); pp-gcc carries -m64 and the pdk's x64 flags
   PLAT=(--enable-cross-compile --target-os=linux --arch=x86_64 --cc=$CC --extra-cflags=-DCLOCKS_PER_SEC=1000000
         --extra-cflags=-Dmax_align_t=double)
+else
   PLAT=(--enable-cross-compile --target-os=linux --arch=x86_64 --cc=$CC --extra-cflags=-mx32 --extra-cflags=-DCLOCKS_PER_SEC=1000000 --extra-cflags=-Dmax_align_t=double --extra-ldflags=-mx32)
 fi
 ASM=(--disable-asm --disable-x86asm --disable-inline-asm)
