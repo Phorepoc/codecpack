@@ -1,8 +1,8 @@
 // Copyright The Phorepoc Authors
-// SPDX-License-Identifier: EPL-2.0 OR GPL-2.0-or-later
+// SPDX-License-Identifier: LGPL-2.1-or-later
 
 // pheffmpeg.mmp -- OURS: the LGPL FFmpeg media set (libavcodec +
-// libavutil archives from recipes/ffmpeg_media.sh) as its OWN replaceable DLL, so the EPL/OURS controller
+// libavutil archives from recipes/ffmpeg_media.sh) as its OWN replaceable DLL, so the controller
 // (phevidctl.dll) is never statically linked with LGPL code: a user can swap pheffmpeg.dll alone. phevidctl loads it with
 // RLibrary and calls the four ordinals of pheffmpeg.def (a missing DLL = video without sound).
 TARGET			pheffmpeg.dll

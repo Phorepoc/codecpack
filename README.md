@@ -63,5 +63,5 @@ PHOREPOC_ADAPTATIONS=<device repositories>:<path to codecpack> phe component bui
 
 ## License
 
-This repository is under Symbian's licence (EPL-2.0 with GPL-2.0-or-later as a Secondary License), as port work on the Symbian sources. FFmpeg is LGPL-2.1 or later and OpenH264 is BSD-2-Clause. `NOTICE` and `LICENSES/` have the details, including the note on patents.
+This repository is under the GNU Lesser General Public License, version 2.1 or later (LGPL-2.1-or-later), the licence of FFmpeg, which it builds and wraps. OpenH264 is BSD-2-Clause. `NOTICE` and `LICENSES/` have the details, including the note on patents.
 Files adapted from other projects keep their authors' copyright (see `AUTHORS` and `NOTICE`). Contributions are under the same terms. Add your name to `AUTHORS` in your first pull request.
