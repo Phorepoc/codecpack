@@ -7,7 +7,7 @@
 #
 #   PHOREPOC_BUILD   (required) the build root shared with the pdk/core: archives + headers go to $PHOREPOC_BUILD/codecpack/
 #   CODECPACK_WORK   scratch for sources and objects            (default $PHOREPOC_BUILD/codecpack-work)
-#   ARCH             arm | x32                                  (default arm)
+#   ARCH             arm | x32 | arm64 | x64                                 (default arm)
 #   JOBS             parallel compile jobs                      (default 4)
 #   PP_WRAPPERS      directory holding bin/pp-gcc and bin/pp-g++, the "pure Open C" compiler wrappers that the pdk's
 #                    tools/toolchain/mk_pure_wrappers.sh writes (default $CODECPACK_WORK/lsc)
@@ -22,7 +22,7 @@ PP_WRAPPERS=${PP_WRAPPERS:-$CODECPACK_WORK/lsc}
 PP_CC=${PP_CC:-$PP_WRAPPERS/bin/pp-gcc}
 PP_CXX=${PP_CXX:-$PP_WRAPPERS/bin/pp-g++}
 RECIPES=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-case "$ARCH" in arm|x32) ;; *) echo "ARCH must be arm or x32 (got '$ARCH')"; exit 1;; esac
+case "$ARCH" in arm|x32|arm64|x64) ;; *) echo "ARCH must be arm, x32, arm64 or x64 (got '$ARCH')"; exit 1;; esac
 mkdir -p "$CP" "$CODECPACK_WORK" "$DL"
 
 # fetch URL FILE SHA256 -- download into $DL once, verify always

@@ -15,7 +15,12 @@ EPOCALLOWDLLDATA
 OS_LAYER_SYSTEMINCLUDE_SYMBIAN
 OS_LAYER_LIBC_SYSTEMINCLUDE
 // (MARM is defined for every build: the pdk reads mmps as the ARMV5 line; its x32 build adds PHOREPOC_X32)
-#ifdef PHOREPOC_X32
+// (the 64-bit builds also define PHOREPOC_ARM64 / PHOREPOC_X64: their own C-only media sets)
+#if defined(PHOREPOC_ARM64)
+USERINCLUDE		../../../codecpack/media-arm64/include
+#elif defined(PHOREPOC_X64)
+USERINCLUDE		../../../codecpack/media-x64/include
+#elif defined(PHOREPOC_X32)
 USERINCLUDE		../../../codecpack/media-x32/include
 #else
 USERINCLUDE		../../../codecpack/media-arm/include
@@ -23,6 +28,9 @@ USERINCLUDE		../../../codecpack/media-arm/include
 
 SOURCEPATH		.
 SOURCE			pheffmpeg.c
+#ifdef PHOREPOC_LP64
+SOURCE			phe_sincos.c	// sincos / sincosf (x32: cxxrt's libphcompat)
+#endif
 
 LIBRARY			euser.lib libc.lib libm.lib libpthread.lib
 SMPSAFE

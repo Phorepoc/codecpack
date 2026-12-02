@@ -62,7 +62,10 @@ COMPONENTS = {
     "pheffmpeg_x32": dict(mmp=os.path.join(OS_ROOT, "src/pheffmpeg/pheffmpeg.mmp"), cdriver=True, allow_wsd=True, static_ctors=True,
                           rtti=False, rom="pheffmpeg.dll", **{"def": os.path.join(OS_ROOT, "src/pheffmpeg/pheffmpeg.def")},
                           x32_archives=[".codecpack/media-x32/lib/libavcodec.a", ".codecpack/media-x32-c/lib/libswresample.a", ".codecpack/media-x32/lib/libavutil.a"]   # swresample from the C-only build (ARCH=x32 ffmpeg_media.sh without FFASM, copied to media-x32-c): its asm faulted under a VM
-                          + [f"thirdparty/x86/cxxrt/{a}.a" for a in ("libphcompat", "libgcc")]),
+                          + [f"thirdparty/x86/cxxrt/{a}.a" for a in ("libphcompat", "libgcc")],
+                          # the 64-bit images (LP64, ARCH=arm64|x64 ffmpeg_media.sh, C only): build_mmp_x32 takes <arch>_archives
+                          arm64_archives=[f".codecpack/media-arm64/lib/{a}.a" for a in ("libavcodec", "libswresample", "libavutil")],
+                          x64_archives=[f".codecpack/media-x64/lib/{a}.a" for a in ("libavcodec", "libswresample", "libavutil")]),
     # FFmpeg media-set test : libavformat + libavcodec (LGPL archives from recipes/ffmpeg_media.sh)
     #   ARCH=arm bash recipes/ffmpeg_media.sh; bash recipes/make_fft_samples.sh; ARM_VFP=1 phe component build -arch arm phefftest
     "phefftest": dict(mmp=os.path.join(OS_ROOT, "src/phefftest/phefftest.mmp"), test=True, device=True, cdriver=True, allow_wsd=True,

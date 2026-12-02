@@ -9,6 +9,7 @@
 # Runs INSIDE a toolchain container (README.md), see env.sh for the environment:
 #   ARCH=arm bash recipes/ffmpeg_media.sh      the ARMv7 build (needs the arm/web toolchain image + the pp-gcc wrappers)
 #   ARCH=x32 bash recipes/ffmpeg_media.sh      the amd64/x32 build
+#   ARCH=arm64|x64 bash recipes/ffmpeg_media.sh   the 64-bit (LP64) images' build, C only
 # extra env: FFASM (default 1 on arm = NEON asm, 0 on x32), RECONF=1 (fresh configure + objects)
 # Thread/stack/table patches: ffmpeg_media_patch.py (FFT tables <= 4096 points, pthreads on, worker stacks 256 KB).
 #
@@ -59,7 +60,14 @@ if [ "$ARCH" = arm ]; then
         --extra-ldflags=--specs=nosys.specs --extra-cflags=-DCLOCKS_PER_SEC=1000000 --extra-cflags=-Dmax_align_t=double
         --extra-cflags=-mfpu=neon-vfpv4)
   FFASM=${FFASM:-1}
-else
+elif [ "$ARCH" = arm64 ]; then
+  # the 64-bit phone image (LP64): C only for now (FFASM=0); pp-gcc carries the pdk's arm64 machine flags
+  PLAT=(--enable-cross-compile --target-os=linux --arch=aarch64 --cross-prefix=aarch64-linux-gnu- --cc=$CC --disable-runtime-cpudetect
+        --extra-cflags=-DCLOCKS_PER_SEC=1000000 --extra-cflags=-Dmax_align_t=double)
+elif [ "$ARCH" = x64 ]; then
+  # the 64-bit PC image (LP64, x86-64): C only for now (FFASM=0); pp-gcc carries -m64 and the pdk's x64 flags
+  PLAT=(--enable-cross-compile --target-os=linux --arch=x86_64 --cc=$CC --extra-cflags=-DCLOCKS_PER_SEC=1000000
+        --extra-cflags=-Dmax_align_t=double)
   PLAT=(--enable-cross-compile --target-os=linux --arch=x86_64 --cc=$CC --extra-cflags=-mx32 --extra-cflags=-DCLOCKS_PER_SEC=1000000 --extra-cflags=-Dmax_align_t=double --extra-ldflags=-mx32)
 fi
 ASM=(--disable-asm --disable-x86asm --disable-inline-asm)
