@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Copyright The Phorepoc Authors
-# SPDX-License-Identifier: EPL-2.0 OR GPL-2.0-or-later
+# SPDX-License-Identifier: LGPL-2.1-or-later
 #
 # build.sh -- all of the codec pack, start to end, for one ARCH. Run it INSIDE the toolchain image (README.md):
 #

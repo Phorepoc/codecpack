@@ -5,13 +5,14 @@ Phorepoc was founded by Kyriakos Bompotis.
 
 This repository holds the recipes and the Symbian-side glue that build FFmpeg and OpenH264 for Phorepoc. The codec
 sources are not copied here: the recipes fetch the pinned releases at build time and check their SHA-256.
-Licences: Phorepoc's own code is EPL-2.0 with GNU General Public License, version 2 or later as a Secondary License (EPL-2.0 OR GPL-2.0-or-later, LICENSES/EPL-2.0.txt); the Nokia-derived files are Phorepoc's updated versions, distributed under EPL-2.0 with GNU General Public License, version 2 or later as a Secondary License (LICENSES/EPL-2.0.txt; relicensed from EPL-1.0 under its section 7); unmodified Symbian sources are fetched from upstream and remain EPL-1.0. Files derived from the Symbian platform source keep
-Nokia's copyright notice.
+Licence: Phorepoc's own code is licensed under the GNU Lesser General Public License, version 2.1 or later
+(LGPL-2.1-or-later, LICENSE), the licence of FFmpeg, which it builds and wraps. No Nokia or Symbian code is in
+this repository.
 
 FFmpeg (https://ffmpeg.org), LGPL 2.1 or later (LICENSES/LGPL-2.1.txt)
   Fetched at build time and configured without --enable-gpl, --enable-version3 or --enable-nonfree; the recipe asserts
   the configure licence line. It is built as the separate, replaceable DLL pheffmpeg.dll (and the AAC decoder
-  library), never statically linked into an EPL component, so users can relink or replace it: the LGPL condition.
+  library), never statically linked into another component, so users can relink or replace it: the LGPL condition.
 
 OpenH264 (https://github.com/cisco/openh264), Copyright (c) 2013, Cisco Systems, BSD-2-Clause
   (LICENSES/BSD-2-Clause-OpenH264.txt). Built from source here. Cisco's patent licence for H.264 covers only the
