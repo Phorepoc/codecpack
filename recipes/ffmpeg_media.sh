@@ -64,10 +64,12 @@ elif [ "$ARCH" = arm64 ]; then
   # the 64-bit phone image (LP64): C only for now (FFASM=0); pp-gcc carries the pdk's arm64 machine flags
   PLAT=(--enable-cross-compile --target-os=linux --arch=aarch64 --cross-prefix=aarch64-linux-gnu- --cc=$CC --disable-runtime-cpudetect
         --extra-cflags=-DCLOCKS_PER_SEC=1000000 --extra-cflags=-Dmax_align_t=double)
+  FFASM=0   # C only, whatever the x32 component asked for (its FFASM=1 build is x32 SIMD)
 elif [ "$ARCH" = x64 ]; then
   # the 64-bit PC image (LP64, x86-64): C only for now (FFASM=0); pp-gcc carries -m64 and the pdk's x64 flags
   PLAT=(--enable-cross-compile --target-os=linux --arch=x86_64 --cc=$CC --extra-cflags=-DCLOCKS_PER_SEC=1000000
         --extra-cflags=-Dmax_align_t=double)
+  FFASM=0   # C only: the x32 SIMD objects are not PIC (R_X86_64_32S) and cannot link into an LP64 DLL
 else
   PLAT=(--enable-cross-compile --target-os=linux --arch=x86_64 --cc=$CC --extra-cflags=-mx32 --extra-cflags=-DCLOCKS_PER_SEC=1000000 --extra-cflags=-Dmax_align_t=double --extra-ldflags=-mx32)
 fi
