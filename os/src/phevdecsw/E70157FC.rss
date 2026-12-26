@@ -19,9 +19,9 @@ RESOURCE REGISTRY_INFO theInfo
                     {
                     implementation_uid  = 0xE70157FD;
                     version_no          = 1;
-                    display_name        = "Phorepoc software decoder (FFmpeg: H.264, MPEG-2, MPEG-4 Part 2)";
+                    display_name        = "Phorepoc software decoder (FFmpeg: H.264, MPEG-2, MPEG-4 Part 2, H.263)";
                     // the MIME types it decodes, matched (with wildcards) against the query; '||' separates them
-                    default_data        = "video/H264*||video/mpeg*||video/mpeg2*||video/mp2v*||video/mp4v-es*||";
+                    default_data        = "video/H264*||video/mpeg*||video/mpeg2*||video/mp2v*||video/mp4v-es*||video/H263-2000*||";
                     // the post-processing it does itself (TPrePostProcessType bits): none
                     opaque_data         = "0";
                     }

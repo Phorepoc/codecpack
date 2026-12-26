@@ -8,3 +8,4 @@ EXPORTS
 	PheVidSend @ 7 NONAME
 	PheVidReceive @ 8 NONAME
 	PheVidClose @ 9 NONAME
+	PheAudOpen @ 10 NONAME

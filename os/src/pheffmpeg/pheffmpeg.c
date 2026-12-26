@@ -1,7 +1,7 @@
 /* Copyright The Phorepoc Authors
  * SPDX-License-Identifier: LGPL-2.1-or-later */
 
-/* pheffmpeg.c -- OURS: a small C API over FFmpeg's AAC decoder for phevidctl (see pheffmpeg.mmp). No writable static data of
+/* pheffmpeg.c -- OURS: a small C API over FFmpeg's AAC and AMR decoders for phevidctl (see pheffmpeg.mmp). No writable static data of
    our own (all state is in the heap object; FFmpeg's own tables are why the DLL is EPOCALLOWDLLDATA).
      PheFfVersion()                                  -> 1
      PheAacOpen(asc, ascLen)                         -> decoder handle or NULL
@@ -10,7 +10,10 @@
                                                         pcm = interleaved S16, ch = 1 or 2 (channels > 2: first two kept)
      PheAacSetOutput(h, rate, ch)  (ordinal 5)       -> 0 ok: from now on PheAacDecode returns rate/ch interleaved S16 converted with
                                                         libswresample (any source rate/layout; the ARM board's sound path takes 48000 Hz stereo)
-     PheAacClose(h)                                                                                                   */
+     PheAacClose(h)
+     PheAudOpen(codec, config, len)  (ordinal 10)    -> as PheAacOpen, codec 0 = AAC (config = the asc), 1 = AMR-NB, 2 = AMR-WB (no
+                                                        config; storage format, a packet may hold several frames: after a packet
+                                                        call PheAacDecode(h, NULL, 0, ...) until it gives 0)                  */
 #include <stdlib.h>
 #include <string.h>
 #include <libavcodec/avcodec.h>
@@ -44,12 +47,13 @@ int PheFfVersion(void)
 
 void PheAacClose(PheAac *h);
 
-PheAac *PheAacOpen(const unsigned char *asc, int ascLen)
+PheAac *PheAudOpen(int codec, const unsigned char *asc, int ascLen)
 {
-    const AVCodec *cd = avcodec_find_decoder(AV_CODEC_ID_AAC);
+    const AVCodec *cd = codec < 0 || codec > 2 ? NULL
+        : avcodec_find_decoder(codec == 1 ? AV_CODEC_ID_AMR_NB : (codec == 2 ? AV_CODEC_ID_AMR_WB : AV_CODEC_ID_AAC));
     PheAac *h;
     int n;
-    if (!cd || ascLen <= 0)
+    if (!cd || (codec == 0 && ascLen <= 0))
         return NULL;
     av_log_set_callback(PheFfNoLog);
     h = (PheAac *)calloc(1, sizeof(*h));
@@ -60,11 +64,14 @@ PheAac *PheAacOpen(const unsigned char *asc, int ascLen)
     h->pk = av_packet_alloc();
     if (!h->cx || !h->fr || !h->pk)
         goto fail;
-    h->cx->extradata = (uint8_t *)av_mallocz(ascLen + AV_INPUT_BUFFER_PADDING_SIZE);
-    if (!h->cx->extradata)
-        goto fail;
-    memcpy(h->cx->extradata, asc, ascLen);
-    h->cx->extradata_size = ascLen;
+    if (asc && ascLen > 0)
+    {
+        h->cx->extradata = (uint8_t *)av_mallocz(ascLen + AV_INPUT_BUFFER_PADDING_SIZE);
+        if (!h->cx->extradata)
+            goto fail;
+        memcpy(h->cx->extradata, asc, ascLen);
+        h->cx->extradata_size = ascLen;
+    }
     h->cx->thread_count = 1;
     av_force_cpu_flags(0);          /* x32: FFmpeg's x86 asm assumes 8-byte pointers in pointer arrays -- audio stays on the C paths */
     n = avcodec_open2(h->cx, cd, NULL);
@@ -75,6 +82,11 @@ PheAac *PheAacOpen(const unsigned char *asc, int ascLen)
 fail:
     PheAacClose(h);
     return NULL;
+}
+
+PheAac *PheAacOpen(const unsigned char *asc, int ascLen)
+{
+    return PheAudOpen(0, asc, ascLen);
 }
 
 static short Clip16(float v)
@@ -209,7 +221,7 @@ int PheAacSetOutput(PheAac *h, int rate, int ch)
 /* ------------------------------------------------------------------------------------------------------------------
    Software video decode (2026-10-16, Path C x86: no hardware video engine there). phevdec's PHE_SW build (src/phevdec) feeds
    Annex B H.264 / MPEG-2 here and takes NV12 pictures back, in DISPLAY order (libavcodec's own reorder).
-     PheVidOpen(codec, flags)       codec 0 = H.264, 1 = MPEG-2, 2 = MPEG-4 Part 2; flags bit 0 = the input is an arbitrary byte-stream chunking
+     PheVidOpen(codec, flags)       codec 0 = H.264, 1 = MPEG-2, 2 = MPEG-4 Part 2, 3 = H.263; flags bit 0 = the input is an arbitrary byte-stream chunking
                                     (av_parser splits access units), 0 = every buffer already is one coded picture;
                                     bits 8-15 = decoder threads (frame threading), 0/1 = one
      PheVidSend(h, data, len, pts)  pts in microseconds (-1 = none); data == NULL, len == 0 = end of stream (drain)
@@ -235,7 +247,8 @@ void PheVidClose(PheVid *h);
 PheVid *PheVidOpen(int codec, int flags)
 {
     int useParser = flags & 1, threads = (flags >> 8) & 0xFF;
-    const AVCodec *cd = avcodec_find_decoder(codec == 1 ? AV_CODEC_ID_MPEG2VIDEO : (codec == 2 ? AV_CODEC_ID_MPEG4 : AV_CODEC_ID_H264));
+    const AVCodec *cd = avcodec_find_decoder(codec == 1 ? AV_CODEC_ID_MPEG2VIDEO : (codec == 2 ? AV_CODEC_ID_MPEG4 :
+                                             (codec == 3 ? AV_CODEC_ID_H263 : AV_CODEC_ID_H264)));
     PheVid *h;
     if (!cd)
         return NULL;

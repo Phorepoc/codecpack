@@ -4,12 +4,13 @@
 // phevdec.h -- OURS: phevdecsw.dll, the codec pack's SOFTWARE DevVideo decoder hardware device. An ECOM plug-in on
 // interface 0x101FB4BE (KUidDevVideoDecoderHwDevice) implementing CMMFVideoDecodeHwDevice, found and driven by
 // CMMFDevVideoPlay (devvideo.dll) like any 2010 decoder; the decoding is pheffmpeg.dll's (LGPL FFmpeg, PheVid* ordinals).
-// Installed with the codec pack, never part of an OS image (H.264 / MPEG-2 / MPEG-4 Part 2 are patent-grey).
+// Installed with the codec pack, never part of an OS image (H.264 / MPEG-2 / MPEG-4 Part 2 / H.263 are patent-grey).
 //
-// Formats (SetInputFormatL; the ARM build, PHE_MP4V, takes only video/mp4v-es -- the hardware decoder does the others):
+// Formats (SetInputFormatL; the ARM build, PHE_MP4V, takes only the last two -- the hardware decoder does the others):
 //   video/H264                    Annex B byte stream, SPS + PPS in band
 //   video/mpeg, video/mpeg2, video/mp2v   MPEG-2 video elementary stream
 //   video/mp4v-es                 MPEG-4 Part 2 elementary stream, the VOL header in band before the first picture
+//   video/H263-2000               H.263, one picture per buffer (3GP files of older phones)
 //   Data unit: EDuElementaryStream with
 //     EDuArbitraryStreamSection   any chunking of the byte stream (libavcodec's parser splits it)
 //     EDuCodedPicture             each buffer holds whole access unit(s)
@@ -114,7 +115,7 @@ public:
 	void Step();
 
 private:
-	enum TCodec { ENoCodec, EH264, EMpeg2, EMpeg4 };
+	enum TCodec { ENoCodec, EH264, EMpeg2, EMpeg4, EH263 };
 	// software: the coded backlog lives in the CLIENT's heap (iStream doubles as it grows): a 60 s clip fed at once into
 	// a game's heap failed to grow 8 -> 16 MB (KErrNoMemory, Let's Golf 2 intro, 2026-10-27) -- keep it small
 	enum { KMaxInput = 12, KMaxOut = 40, KPreDecoderMax = 1 << 20, KSliceBuf = 1 << 20, KArenaMb = 64 };
